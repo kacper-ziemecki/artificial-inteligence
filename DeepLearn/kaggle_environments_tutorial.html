@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kaggle-environments – Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #161827;
+    --surface2: #1e2135;
+    --border: #2a2d45;
+    --coral: #ff6b6b;
+    --coral-dim: rgba(255,107,107,0.12);
+    --teal: #4ecdc4;
+    --teal-dim: rgba(78,205,196,0.10);
+    --gold: #ffd166;
+    --text: #e8eaf2;
+    --muted: #7b80a0;
+    --code-bg: #111320;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 60px 0 48px;
+    text-align: center;
+    background: linear-gradient(180deg, #0a0c15 0%, var(--bg) 100%);
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--coral);
+    border: 1px solid var(--coral);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+  }
+
+  header h1 span { color: var(--coral); }
+
+  header p.subtitle {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── LAYOUT ── */
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin: 48px 0 56px;
+  }
+
+  .toc h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .toc ol {
+    padding-left: 18px;
+  }
+
+  .toc li {
+    margin: 6px 0;
+  }
+
+  .toc a {
+    color: var(--teal);
+    text-decoration: none;
+    font-size: .95rem;
+  }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ── SECTIONS ── */
+  section {
+    margin-bottom: 60px;
+  }
+
+  .step-label {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 8px;
+  }
+
+  section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    line-height: 1.2;
+  }
+
+  section p {
+    color: #c5c9de;
+    margin-bottom: 14px;
+  }
+
+  /* ── CODE ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .code-lang {
+    font-family: 'DM Mono', monospace;
+    font-size: .72rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .code-dots span:nth-child(1) { background: #ff5f57; }
+  .code-dots span:nth-child(2) { background: #febc2e; }
+  .code-dots span:nth-child(3) { background: #28c840; }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: .85rem;
+    line-height: 1.65;
+  }
+
+  .kw  { color: #c792ea; }
+  .fn  { color: #82aaff; }
+  .st  { color: #c3e88d; }
+  .cm  { color: #546e7a; font-style: italic; }
+  .num { color: var(--gold); }
+  .var { color: var(--teal); }
+  .op  { color: var(--coral); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-left: 3px solid var(--teal);
+    background: var(--teal-dim);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-size: .95rem;
+    color: #c5c9de;
+  }
+  .callout.warn {
+    border-color: var(--gold);
+    background: rgba(255,209,102,0.08);
+  }
+  .callout.coral {
+    border-color: var(--coral);
+    background: var(--coral-dim);
+  }
+  .callout strong { color: var(--text); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin: 20px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem;
+  }
+  th {
+    background: var(--surface2);
+    text-align: left;
+    padding: 10px 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: .8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #c5c9de;
+  }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { font-family: 'DM Mono', monospace; color: var(--teal); font-size: .85rem; }
+  tbody tr:hover td { background: var(--surface); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 56px 0;
+  }
+
+  /* ── INLINE CODE ── */
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: .85em;
+    background: var(--surface2);
+    color: var(--coral);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* ── OBS BOX ── */
+  .obs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  @media(max-width:600px){ .obs-grid { grid-template-columns: 1fr; } }
+
+  .obs-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .obs-card h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: .78rem;
+    color: var(--coral);
+    letter-spacing: .08em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .obs-card p { color: var(--muted); font-size: .9rem; margin: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  footer a { color: var(--teal); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="badge">Tutorial · Python</div>
+    <h1>kaggle-<span>environments</span></h1>
+    <p class="subtitle">Kompletny przewodnik krok po kroku — od instalacji do pisania własnego agenta i submisji na Kaggle.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h2>Spis treści</h2>
+    <ol>
+      <li><a href="#instalacja">Instalacja</a></li>
+      <li><a href="#make">Tworzenie środowiska – <code>make()</code></a></li>
+      <li><a href="#agent">Pisanie agenta</a></li>
+      <li><a href="#obserwacja">Obserwacja i konfiguracja</a></li>
+      <li><a href="#run">Uruchamianie gry – <code>env.run()</code></a> &amp; struktura <code>steps[]</code></li>
+      <li><a href="#render">Wizualizacja – <code>env.render()</code></a></li>
+      <li><a href="#evaluate">Ewaluacja – <code>evaluate()</code></a></li>
+      <li><a href="#trainer">Tryb treningowy – <code>env.train()</code></a></li>
+      <li><a href="#debug">Debugowanie</a></li>
+      <li><a href="#submission">Submission na Kaggle</a></li>
+      <li><a href="#connectx">Pełny przykład – ConnectX</a></li>
+      <li><a href="#orbit-wars">Różne środowiska – orbit_wars i niuanse agentów</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1. INSTALACJA -->
+  <section id="instalacja">
+    <div class="step-label">Krok 1</div>
+    <h2>Instalacja</h2>
+    <p>Zainstaluj bibliotekę przez pip. Wymaga Pythona 3.7+ (zalecany 3.11 lub 3.12).</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">bash</span>
+      </div>
+      <pre>pip install kaggle-environments</pre>
+    </div>
+
+    <p>Sprawdź czy działa:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="var">kaggle_environments</span> <span class="kw">import</span> <span class="fn">make</span>
+<span class="fn">print</span>(<span class="st">"OK"</span>)</pre>
+    </div>
+
+    <div class="callout">
+      <strong>Środowiska wbudowane:</strong> <code>connectx</code>, <code>tictactoe</code>, <code>hungry_geese</code>, <code>halite</code>, <code>chess</code>, <code>lux_ai_s2</code>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 2. MAKE -->
+  <section id="make">
+    <div class="step-label">Krok 2</div>
+    <h2>Tworzenie środowiska – <code>make()</code></h2>
+    <p>Funkcja <code>make()</code> tworzy instancję wybranego środowiska. Możesz nadpisać domyślną konfigurację.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="var">kaggle_environments</span> <span class="kw">import</span> <span class="fn">make</span>
+
+<span class="cm"># Podstawowe użycie</span>
+<span class="var">env</span> = <span class="fn">make</span>(<span class="st">"connectx"</span>)
+
+<span class="cm"># Z nadpisaną konfiguracją (większa plansza, 5 w rzędzie)</span>
+<span class="var">env</span> = <span class="fn">make</span>(
+    <span class="st">"connectx"</span>,
+    configuration={<span class="st">"rows"</span>: <span class="num">9</span>, <span class="st">"columns"</span>: <span class="num">10</span>, <span class="st">"inarow"</span>: <span class="num">5</span>},
+    debug=<span class="kw">True</span>   <span class="cm"># włącza szczegółowe logi błędów</span>
+)
+
+<span class="cm"># Sprawdź dostępne środowiska</span>
+<span class="kw">from</span> <span class="var">kaggle_environments</span> <span class="kw">import</span> <span class="var">envs</span>
+<span class="fn">print</span>(<span class="fn">list</span>(<span class="var">envs</span>.keys()))</pre>
+    </div>
+
+    <p>Przydatne właściwości zwróconego środowiska:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Właściwość</th><th>Opis</th></tr></thead>
+        <tbody>
+          <tr><td>env.configuration</td><td>Słownik z ustawieniami środowiska (np. rows, columns)</td></tr>
+          <tr><td>env.state</td><td>Aktualny stan gry po każdym kroku</td></tr>
+          <tr><td>env.steps</td><td>Lista wszystkich kroków (historia rozgrywki)</td></tr>
+          <tr><td>env.done</td><td><code>True</code> gdy gra się zakończyła</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 3. AGENT -->
+  <section id="agent">
+    <div class="step-label">Krok 3</div>
+    <h2>Pisanie agenta</h2>
+    <p>Agent to zwykła funkcja Pythona. Przyjmuje dwa argumenty: <code>observation</code> (stan gry) i <code>configuration</code> (ustawienia), i zwraca akcję (zazwyczaj liczbę całkowitą).</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="cm"># Najprostszy możliwy agent — gra w pierwszą wolną kolumnę</span>
+<span class="kw">def</span> <span class="fn">my_agent</span>(<span class="var">observation</span>, <span class="var">configuration</span>):
+    <span class="var">board</span> = <span class="var">observation</span>.board        <span class="cm"># lista komórek planszy (0 = puste)</span>
+    <span class="var">columns</span> = <span class="var">configuration</span>.columns  <span class="cm"># liczba kolumn</span>
+
+    <span class="kw">for</span> <span class="var">col</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">columns</span>):
+        <span class="kw">if</span> <span class="var">board</span>[<span class="var">col</span>] == <span class="num">0</span>:  <span class="cm"># kolumna nie jest pełna</span>
+            <span class="kw">return</span> <span class="var">col</span></pre>
+    </div>
+
+    <p>Zamiast własnej funkcji możesz też użyć wbudowanych agentów:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nazwa</th><th>Opis</th></tr></thead>
+        <tbody>
+          <tr><td>"random"</td><td>Losowo wybiera akcję spośród dostępnych</td></tr>
+          <tr><td>"reaction"</td><td>Prosty heurystyczny bot (silniejszy niż random)</td></tr>
+          <tr><td>None</td><td>Miejsce dla agenta treningowego (w trybie train)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout coral">
+      <strong>Ważne:</strong> Agent musi zwrócić <strong>jedną akcję</strong> — w ConnectX jest to numer kolumny (0-indexed). Zwrócenie nieprawidłowej wartości spowoduje błąd <em>Invalid Action</em>.
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 4. OBSERWACJA -->
+  <section id="obserwacja">
+    <div class="step-label">Krok 4</div>
+    <h2>Obserwacja i konfiguracja</h2>
+    <p>Środowisko przekazuje agentowi dwa obiekty przy każdym wywołaniu:</p>
+
+    <div class="obs-grid">
+      <div class="obs-card">
+        <h4>observation</h4>
+        <p>Stan gry widoczny dla agenta. Zawiera planszę, nr gracza, poprzednie akcje itp.</p>
+      </div>
+      <div class="obs-card">
+        <h4>configuration</h4>
+        <p>Stałe parametry środowiska: rozmiar planszy, limity czasu, liczba graczy itd.</p>
+      </div>
+    </div>
+
+    <p>Przykładowe pola dla <strong>ConnectX</strong>:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">def</span> <span class="fn">my_agent</span>(<span class="var">obs</span>, <span class="var">config</span>):
+    <span class="cm"># --- OBSERVATION ---</span>
+    <span class="var">board</span>    = <span class="var">obs</span>.board   <span class="cm"># lista int, długość rows*columns</span>
+                           <span class="cm"># 0=puste, 1=gracz1, 2=gracz2</span>
+    <span class="var">my_mark</span>  = <span class="var">obs</span>.mark    <span class="cm"># 1 lub 2 — którym jesteś graczem</span>
+    <span class="var">step</span>     = <span class="var">obs</span>.step    <span class="cm"># numer obecnej tury</span>
+
+    <span class="cm"># --- CONFIGURATION ---</span>
+    <span class="var">rows</span>     = <span class="var">config</span>.rows     <span class="cm"># domyślnie 6</span>
+    <span class="var">columns</span>  = <span class="var">config</span>.columns  <span class="cm"># domyślnie 7</span>
+    <span class="var">inarow</span>   = <span class="var">config</span>.inarow   <span class="cm"># domyślnie 4</span>
+    <span class="var">timeout</span>  = <span class="var">config</span>.actTimeout <span class="cm"># limit czasu w sekundach</span>
+
+    <span class="cm"># Zamień płaską listę na siatkę 2D</span>
+    <span class="kw">import</span> <span class="var">numpy</span> <span class="kw">as</span> <span class="var">np</span>
+    <span class="var">grid</span> = <span class="var">np</span>.array(<span class="var">board</span>).reshape(<span class="var">rows</span>, <span class="var">columns</span>)
+
+    <span class="kw">return</span> <span class="num">0</span>  <span class="cm"># przykładowy ruch</span></pre>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 5. RUN -->
+  <section id="run">
+    <div class="step-label">Krok 5</div>
+    <h2>Uruchamianie gry – <code>env.run()</code></h2>
+    <p>Metoda <code>run()</code> rozgrywa całą partię od początku do końca i zwraca historię kroków.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="var">kaggle_environments</span> <span class="kw">import</span> <span class="fn">make</span>
+
+<span class="var">env</span> = <span class="fn">make</span>(<span class="st">"connectx"</span>, debug=<span class="kw">True</span>)
+
+<span class="cm"># Twój agent vs losowy bot</span>
+<span class="var">steps</span> = <span class="var">env</span>.run([<span class="var">my_agent</span>, <span class="st">"random"</span>])
+
+<span class="cm"># Sprawdź wyniki — nagrody dla każdego gracza</span>
+<span class="var">final_state</span> = <span class="var">steps</span>[<span class="op">-</span><span class="num">1</span>]
+<span class="fn">print</span>(<span class="var">final_state</span>[<span class="num">0</span>].reward)  <span class="cm"># nagroda gracza 1</span>
+<span class="fn">print</span>(<span class="var">final_state</span>[<span class="num">1</span>].reward)  <span class="cm"># nagroda gracza 2</span>
+
+<span class="cm"># Nagrody: 1 = wygrana, -1 = przegrana, 0 = remis lub w trakcie</span></pre>
+    </div>
+
+    <div class="callout">
+      <strong>Uwaga:</strong> Lista agentów musi mieć tyle elementów ile wynosi liczba graczy w środowisku (zazwyczaj 2).
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 32px 0 12px;">Struktura zwróconej listy <code>steps</code></h3>
+    <p><code>env.run()</code> zwraca listę <strong>wszystkich kroków</strong> rozgrywki. Każdy krok to lista stanów — po jednym na gracza.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="var">steps</span> = <span class="var">env</span>.run([<span class="var">my_agent</span>, <span class="st">"random"</span>])
+
+<span class="cm"># steps = [krok_0, krok_1, krok_2, ..., krok_N]</span>
+
+<span class="var">krok</span> = <span class="var">steps</span>[<span class="num">5</span>]   <span class="cm"># 5. ruch w grze</span>
+<span class="var">krok</span>[<span class="num">0</span>]           <span class="cm"># stan gracza 1 po 5. ruchu</span>
+<span class="var">krok</span>[<span class="num">1</span>]           <span class="cm"># stan gracza 2 po 5. ruchu</span></pre>
+    </div>
+
+    <p>Każdy element gracza w kroku ma następujące pola:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pole</th><th>Opis</th></tr></thead>
+        <tbody>
+          <tr><td>.reward</td><td>Nagroda skumulowana (None w trakcie gry, liczba na końcu)</td></tr>
+          <tr><td>.observation</td><td>Co widział gracz w tym kroku (plansza, mark itd.)</td></tr>
+          <tr><td>.action</td><td>Jaki ruch wykonał gracz (None jeśli nie jego tura)</td></tr>
+          <tr><td>.status</td><td><code>"ACTIVE"</code>, <code>"DONE"</code>, <code>"INVALID"</code>, <code>"TIMEOUT"</code></td></tr>
+          <tr><td>.info</td><td>Dodatkowe informacje diagnostyczne</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 32px 0 12px;"><code>steps[-1]</code> — ostatni krok (wynik gry)</h3>
+    <p><code>steps[-1]</code> to ostatni krok w grze — tam znajdują się finalne nagrody.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="var">final_state</span> = <span class="var">steps</span>[<span class="op">-</span><span class="num">1</span>]
+
+<span class="cm"># Gracz 1 wygrał:</span>
+<span class="var">final_state</span>[<span class="num">0</span>].reward  <span class="cm"># →  1.0</span>
+<span class="var">final_state</span>[<span class="num">1</span>].reward  <span class="cm"># → -1.0</span>
+
+<span class="cm"># Remis:</span>
+<span class="var">final_state</span>[<span class="num">0</span>].reward  <span class="cm"># → 0.0</span>
+<span class="var">final_state</span>[<span class="num">1</span>].reward  <span class="cm"># → 0.0</span>
+
+<span class="cm"># Gracz 1 wykonał nielegalny ruch:</span>
+<span class="var">final_state</span>[<span class="num">0</span>].reward  <span class="cm"># → -1.0  (kara za błąd)</span>
+<span class="var">final_state</span>[<span class="num">1</span>].reward  <span class="cm"># →  1.0  (wygrana przez błąd przeciwnika)</span></pre>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 32px 0 12px;">Przeglądanie całej historii kroków</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">for</span> <span class="var">i</span>, <span class="var">step</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">steps</span>):
+    <span class="var">action_p1</span> = <span class="var">step</span>[<span class="num">0</span>].action
+    <span class="var">action_p2</span> = <span class="var">step</span>[<span class="num">1</span>].action
+    <span class="var">reward_p1</span> = <span class="var">step</span>[<span class="num">0</span>].reward
+    <span class="fn">print</span>(<span class="st">f"Krok </span><span class="var">{i}</span><span class="st">: gracz1=</span><span class="var">{action_p1}</span><span class="st">, gracz2=</span><span class="var">{action_p2}</span><span class="st">, reward_p1=</span><span class="var">{reward_p1}</span><span class="st">"</span>)
+
+<span class="cm"># Przykładowy output:</span>
+<span class="cm"># Krok 0:  gracz1=3,    gracz2=None, reward_p1=None</span>
+<span class="cm"># Krok 1:  gracz1=None, gracz2=5,    reward_p1=None</span>
+<span class="cm"># Krok 2:  gracz1=3,    gracz2=None, reward_p1=None</span>
+<span class="cm"># ...</span>
+<span class="cm"># Krok 12: gracz1=3,    gracz2=None, reward_p1=1.0  ← koniec gry</span></pre>
+    </div>
+
+    <div class="callout">
+      <strong>Dlaczego <code>action</code> bywa <code>None</code>?</strong> Gra jest naprzemienna — w danym kroku ruch wykonuje tylko jeden gracz. Drugi ma <code>action=None</code>, bo nie wykonywał ruchu.
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 32px 0 12px;">Skrót — kto wygrał?</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="var">r</span> = <span class="var">steps</span>[<span class="op">-</span><span class="num">1</span>][<span class="num">0</span>].reward  <span class="cm"># nagroda gracza 1</span>
+
+<span class="kw">if</span> <span class="var">r</span> == <span class="num">1</span>:
+    <span class="fn">print</span>(<span class="st">"Wygrał gracz 1"</span>)
+<span class="kw">elif</span> <span class="var">r</span> == <span class="op">-</span><span class="num">1</span>:
+    <span class="fn">print</span>(<span class="st">"Wygrał gracz 2"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Remis"</span>)</pre>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 6. RENDER -->
+  <section id="render">
+    <div class="step-label">Krok 6</div>
+    <h2>Wizualizacja – <code>env.render()</code></h2>
+    <p>Po rozegraniu partii możesz ją zwizualizować na kilka sposobów:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="cm"># W Jupyter Notebook — interaktywny replay HTML</span>
+<span class="var">env</span>.render(mode=<span class="st">"ipython"</span>)
+
+<span class="cm"># W terminalu — tekstowa reprezentacja planszy</span>
+<span class="var">env</span>.render(mode=<span class="st">"ansi"</span>)
+
+<span class="cm"># Zapisz HTML do pliku</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"replay.html"</span>, <span class="st">"w"</span>) <span class="kw">as</span> <span class="var">f</span>:
+    <span class="var">f</span>.write(<span class="var">env</span>.render(mode=<span class="st">"html"</span>))</pre>
+    </div>
+
+    <div class="callout warn">
+      <strong>Tip:</strong> Tryb <code>"ipython"</code> działa tylko w Jupyter Notebook / Kaggle Notebook. W zwykłym skrypcie .py użyj <code>"ansi"</code> lub <code>"html"</code>.
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 7. EVALUATE -->
+  <section id="evaluate">
+    <div class="step-label">Krok 7</div>
+    <h2>Ewaluacja – <code>evaluate()</code></h2>
+    <p>Funkcja <code>evaluate()</code> pozwala rozegrać wiele partii naraz i zebrać statystyki. Idealna do porównywania agentów.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="var">kaggle_environments</span> <span class="kw">import</span> <span class="fn">evaluate</span>
+
+<span class="var">rewards</span> = <span class="fn">evaluate</span>(
+    <span class="st">"connectx"</span>,          <span class="cm"># środowisko</span>
+    [<span class="var">my_agent</span>, <span class="st">"random"</span>],  <span class="cm"># agenci</span>
+    num_episodes=<span class="num">10</span>        <span class="cm"># liczba rozgrywek</span>
+)
+
+<span class="cm"># rewards to lista par [nagroda_p1, nagroda_p2] dla każdej gry</span>
+<span class="cm"># np. [[1, -1], [-1, 1], [1, -1], ...]</span>
+
+<span class="var">wins</span>   = <span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> <span class="var">r</span> <span class="kw">in</span> <span class="var">rewards</span> <span class="kw">if</span> <span class="var">r</span>[<span class="num">0</span>] == <span class="num">1</span>)
+<span class="var">losses</span> = <span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> <span class="var">r</span> <span class="kw">in</span> <span class="var">rewards</span> <span class="kw">if</span> <span class="var">r</span>[<span class="num">0</span>] == <span class="op">-</span><span class="num">1</span>)
+<span class="var">draws</span>  = <span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> <span class="var">r</span> <span class="kw">in</span> <span class="var">rewards</span> <span class="kw">if</span> <span class="var">r</span>[<span class="num">0</span>] == <span class="num">0</span>)
+
+<span class="fn">print</span>(<span class="st">f"Wygrane: </span><span class="var">{wins}</span><span class="st"> | Przegrane: </span><span class="var">{losses}</span><span class="st"> | Remisy: </span><span class="var">{draws}</span><span class="st">"</span>)</pre>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 8. TRAINER -->
+  <section id="trainer">
+    <div class="step-label">Krok 8</div>
+    <h2>Tryb treningowy – <code>env.train()</code></h2>
+    <p>Tryb treningowy pozwala na trening w pętli — podobnie jak OpenAI Gym. Zamiast <code>env.run()</code>, ręcznie steujesz krokami, co umożliwia reinforcement learning.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="var">env</span> = <span class="fn">make</span>(<span class="st">"connectx"</span>, debug=<span class="kw">True</span>)
+
+<span class="cm"># None oznacza miejsce dla naszego agenta RL</span>
+<span class="cm"># "random" to przeciwnik</span>
+<span class="var">trainer</span> = <span class="var">env</span>.train([<span class="kw">None</span>, <span class="st">"random"</span>])
+
+<span class="kw">for</span> <span class="var">episode</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">100</span>):
+    <span class="var">obs</span> = <span class="var">trainer</span>.reset()  <span class="cm"># zresetuj środowisko, dostań pierwszą obserwację</span>
+    <span class="var">done</span> = <span class="kw">False</span>
+
+    <span class="kw">while</span> <span class="kw">not</span> <span class="var">done</span>:
+        <span class="var">action</span> = <span class="var">my_agent</span>(<span class="var">obs</span>, <span class="var">env</span>.configuration)
+
+        <span class="cm"># Wykonaj krok, dostań nowy stan</span>
+        <span class="var">obs</span>, <span class="var">reward</span>, <span class="var">done</span>, <span class="var">info</span> = <span class="var">trainer</span>.step(<span class="var">action</span>)
+
+        <span class="cm"># Tu możesz aktualizować model RL na podstawie (obs, reward, done)</span>
+
+    <span class="fn">print</span>(<span class="st">f"Epizod </span><span class="var">{episode}</span><span class="st">: nagroda końcowa = </span><span class="var">{reward}</span><span class="st">"</span>)</pre>
+    </div>
+
+    <p>Interfejs <code>trainer.step()</code> zwraca krotkę <code>(obs, reward, done, info)</code>:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Wartość</th><th>Typ</th><th>Opis</th></tr></thead>
+        <tbody>
+          <tr><td>obs</td><td>object</td><td>Nowa obserwacja po wykonaniu akcji</td></tr>
+          <tr><td>reward</td><td>float</td><td>Nagroda za ten krok (1, -1, 0 lub None)</td></tr>
+          <tr><td>done</td><td>bool</td><td><code>True</code> gdy gra się skończyła</td></tr>
+          <tr><td>info</td><td>dict</td><td>Dodatkowe informacje diagnostyczne</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 9. DEBUG -->
+  <section id="debug">
+    <div class="step-label">Krok 9</div>
+    <h2>Debugowanie</h2>
+    <p>Gdy agent zwraca nieprawidłową akcję lub rzuca wyjątek, środowisko łapie błąd i przyznaje karę. Z flagą <code>debug=True</code> dostaniesz szczegółowy komunikat.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">def</span> <span class="fn">broken_agent</span>(<span class="var">obs</span>, <span class="var">config</span>):
+    <span class="kw">return</span> <span class="st">"coś złego"</span>  <span class="cm"># string zamiast int!</span>
+
+<span class="var">env</span> = <span class="fn">make</span>(<span class="st">"connectx"</span>, debug=<span class="kw">True</span>)
+<span class="var">env</span>.run([<span class="var">broken_agent</span>, <span class="st">"random"</span>])
+<span class="cm"># Wypisze: "Invalid Action: coś złego"</span></pre>
+    </div>
+
+    <p>Trzy rodzaje błędów agenta:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Typ błędu</th><th>Opis</th></tr></thead>
+        <tbody>
+          <tr><td>Timeout</td><td>Agent przekroczył limit czasu</td></tr>
+          <tr><td>Error</td><td>Agent rzucił wyjątek (np. IndexError)</td></tr>
+          <tr><td>Invalid</td><td>Zwrócona akcja jest niedozwolona</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Tip:</strong> Przetestuj agenta lokalnie z <code>debug=True</code> przed wysłaniem na Kaggle — to oszczędza czas czekania na ocenę.
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 10. SUBMISSION -->
+  <section id="submission">
+    <div class="step-label">Krok 10</div>
+    <h2>Submission na Kaggle</h2>
+    <p>Agent do submisji musi być zapisany w osobnym pliku <code>.py</code>. Kaggle importuje z niego funkcję <code>agent</code>.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">my_submission.py</span>
+      </div>
+      <pre><span class="cm"># Plik submission — może mieć tylko jedną funkcję "agent"</span>
+<span class="cm"># lub dowolną funkcję, którą zwrócisz w env.run()</span>
+
+<span class="kw">def</span> <span class="fn">agent</span>(<span class="var">observation</span>, <span class="var">configuration</span>):
+    <span class="kw">import</span> <span class="var">random</span>
+    <span class="var">board</span>    = <span class="var">observation</span>.board
+    <span class="var">columns</span>  = <span class="var">configuration</span>.columns
+
+    <span class="cm"># Graj w wolną kolumnę</span>
+    <span class="var">valid</span> = [<span class="var">c</span> <span class="kw">for</span> <span class="var">c</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">columns</span>) <span class="kw">if</span> <span class="var">board</span>[<span class="var">c</span>] == <span class="num">0</span>]
+    <span class="kw">return</span> <span class="var">random</span>.choice(<span class="var">valid</span>)</pre>
+    </div>
+
+    <p>Możesz przetestować plik przed wysłaniem:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="var">env</span> = <span class="fn">make</span>(<span class="st">"connectx"</span>, debug=<span class="kw">True</span>)
+
+<span class="cm"># Podaj ścieżkę do pliku zamiast funkcji</span>
+<span class="var">env</span>.run([<span class="st">"my_submission.py"</span>, <span class="st">"random"</span>])
+<span class="var">env</span>.render(mode=<span class="st">"ipython"</span>)</pre>
+    </div>
+
+    <div class="callout warn">
+      <strong>Pamiętaj:</strong> Submission file nie może importować bibliotek zewnętrznych (np. <code>sklearn</code>, <code>torch</code>), chyba że Kaggle je obsługuje w danym konkursie. Importy wbudowane Pythona i <code>numpy</code> są zazwyczaj dostępne.
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 11. FULL EXAMPLE -->
+  <section id="connectx">
+    <div class="step-label">Krok 11</div>
+    <h2>Pełny przykład – ConnectX</h2>
+    <p>Poniżej kompletny kod: heurystyczny agent, który wygrywa gdy może i blokuje przeciwnika. Dobry punkt startowy do rozbudowy.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="var">kaggle_environments</span> <span class="kw">import</span> <span class="fn">make</span>, <span class="fn">evaluate</span>
+<span class="kw">import</span> <span class="var">numpy</span> <span class="kw">as</span> <span class="var">np</span>
+
+<span class="cm"># ── Agent ──────────────────────────────────────────</span>
+
+<span class="kw">def</span> <span class="fn">score_window</span>(<span class="var">window</span>, <span class="var">mark</span>, <span class="var">inarow</span>):
+    <span class="st">"""Ocen okno (fragment planszy) punktowo."""</span>
+    <span class="var">opp</span> = <span class="num">1</span> <span class="kw">if</span> <span class="var">mark</span> == <span class="num">2</span> <span class="kw">else</span> <span class="num">2</span>
+    <span class="var">score</span> = <span class="num">0</span>
+    <span class="kw">if</span> <span class="fn">list</span>(<span class="var">window</span>).count(<span class="var">mark</span>) == <span class="var">inarow</span>:
+        <span class="var">score</span> += <span class="num">1000</span>
+    <span class="kw">elif</span> <span class="fn">list</span>(<span class="var">window</span>).count(<span class="var">mark</span>) == <span class="var">inarow</span><span class="op">-</span><span class="num">1</span> <span class="kw">and</span> <span class="fn">list</span>(<span class="var">window</span>).count(<span class="num">0</span>) == <span class="num">1</span>:
+        <span class="var">score</span> += <span class="num">5</span>
+    <span class="kw">if</span> <span class="fn">list</span>(<span class="var">window</span>).count(<span class="var">opp</span>) == <span class="var">inarow</span><span class="op">-</span><span class="num">1</span> <span class="kw">and</span> <span class="fn">list</span>(<span class="var">window</span>).count(<span class="num">0</span>) == <span class="num">1</span>:
+        <span class="var">score</span> -= <span class="num">4</span>  <span class="cm"># blokuj przeciwnika</span>
+    <span class="kw">return</span> <span class="var">score</span>
+
+<span class="kw">def</span> <span class="fn">heuristic_agent</span>(<span class="var">obs</span>, <span class="var">config</span>):
+    <span class="var">rows</span>, <span class="var">cols</span>, <span class="var">inarow</span> = <span class="var">config</span>.rows, <span class="var">config</span>.columns, <span class="var">config</span>.inarow
+    <span class="var">grid</span> = <span class="var">np</span>.array(<span class="var">obs</span>.board).reshape(<span class="var">rows</span>, <span class="var">cols</span>)
+    <span class="var">mark</span> = <span class="var">obs</span>.mark
+
+    <span class="kw">def</span> <span class="fn">score_col</span>(<span class="var">col</span>):
+        <span class="cm"># Znajdź wolny rząd w tej kolumnie</span>
+        <span class="var">row</span> = <span class="var">rows</span> <span class="op">-</span> <span class="num">1</span>
+        <span class="kw">while</span> <span class="var">row</span> >= <span class="num">0</span> <span class="kw">and</span> <span class="var">grid</span>[<span class="var">row</span>][<span class="var">col</span>] != <span class="num">0</span>:
+            <span class="var">row</span> -= <span class="num">1</span>
+        <span class="kw">if</span> <span class="var">row</span> < <span class="num">0</span>:
+            <span class="kw">return</span> <span class="op">-</span><span class="var">float</span>(<span class="st">'inf'</span>)
+        <span class="var">temp</span> = <span class="var">grid</span>.copy()
+        <span class="var">temp</span>[<span class="var">row</span>][<span class="var">col</span>] = <span class="var">mark</span>
+        <span class="var">total</span> = <span class="num">0</span>
+        <span class="cm"># Sprawdź okna poziome</span>
+        <span class="kw">for</span> <span class="var">r</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">rows</span>):
+            <span class="kw">for</span> <span class="var">c</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">cols</span> <span class="op">-</span> <span class="var">inarow</span> + <span class="num">1</span>):
+                <span class="var">total</span> += <span class="fn">score_window</span>(<span class="var">temp</span>[<span class="var">r</span>, <span class="var">c</span>:<span class="var">c</span>+<span class="var">inarow</span>], <span class="var">mark</span>, <span class="var">inarow</span>)
+        <span class="kw">return</span> <span class="var">total</span>
+
+    <span class="var">valid_cols</span> = [<span class="var">c</span> <span class="kw">for</span> <span class="var">c</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">cols</span>) <span class="kw">if</span> <span class="var">obs</span>.board[<span class="var">c</span>] == <span class="num">0</span>]
+    <span class="kw">return</span> <span class="fn">max</span>(<span class="var">valid_cols</span>, key=<span class="var">score_col</span>)
+
+
+<span class="cm"># ── Test ───────────────────────────────────────────</span>
+
+<span class="var">env</span> = <span class="fn">make</span>(<span class="st">"connectx"</span>, debug=<span class="kw">True</span>)
+<span class="var">env</span>.run([<span class="var">heuristic_agent</span>, <span class="st">"random"</span>])
+<span class="var">env</span>.render(mode=<span class="st">"ipython"</span>)
+
+<span class="cm"># Ewaluacja na 20 partii</span>
+<span class="var">rewards</span> = <span class="fn">evaluate</span>(<span class="st">"connectx"</span>, [<span class="var">heuristic_agent</span>, <span class="st">"random"</span>], num_episodes=<span class="num">20</span>)
+<span class="var">wins</span> = <span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> <span class="var">r</span> <span class="kw">in</span> <span class="var">rewards</span> <span class="kw">if</span> <span class="var">r</span>[<span class="num">0</span>] == <span class="num">1</span>)
+<span class="fn">print</span>(<span class="st">f"Wygrał </span><span class="var">{wins}</span><span class="st">/20 partii"</span>)</pre>
+    </div>
+
+    <div class="callout">
+      <strong>Następne kroki:</strong> Rozbuduj agenta o algorytm Minimax z alpha-beta pruning, Monte Carlo Tree Search, albo wytrenuj sieć neuronową przez RL używając trybu <code>env.train()</code>.
+    </div>
+  </section>
+
+
+  <div class="divider"></div>
+
+  <!-- 12. ORBIT WARS -->
+  <section id="orbit-wars">
+    <div class="step-label">Krok 12</div>
+    <h2>Różne środowiska – niuanse agentów</h2>
+    <p>Nie każde środowisko działa tak samo jak <code>connectx</code>. Przykład <code>orbit_wars</code> pokazuje kilka ważnych różnic, które warto znać.</p>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 28px 0 12px;">1. Elastyczna sygnatura agenta</h3>
+    <p>Biblioteka automatycznie wykrywa ile parametrów przyjmuje twoja funkcja i przekazuje tylko tyle. Wszystkie poniższe formy są poprawne:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">def</span> <span class="fn">agent</span>(<span class="var">obs</span>):              <span class="cm"># tylko obserwacja — wystarczy gdy nie potrzebujesz config</span>
+    ...
+
+<span class="kw">def</span> <span class="fn">agent</span>(<span class="var">obs</span>, <span class="var">config</span>):      <span class="cm"># obserwacja + konfiguracja — najczęstszy wariant</span>
+    ...
+
+<span class="kw">def</span> <span class="fn">agent</span>(<span class="var">obs</span>, <span class="var">config</span>, <span class="var">env</span>): <span class="cm"># rzadko spotykane</span>
+    ...</pre>
+    </div>
+
+    <div class="callout">
+      Jeśli twój agent nie korzysta z <code>config</code>, możesz go pominąć w sygnaturze. Biblioteka sam to wykryje.
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 28px 0 12px;">2. Obserwacja jako słownik (nie obiekt)</h3>
+    <p>W <code>connectx</code> obserwacja była obiektem z polami (<code>obs.board</code>). W niektórych środowiskach, np. <code>orbit_wars</code>, obserwacja może przyjść jako <strong>słownik Pythona</strong>. Dlatego dobry kod obsługuje oba formaty:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">def</span> <span class="fn">agent</span>(<span class="var">obs</span>):
+    <span class="cm"># Defensywne pobieranie pól — działa i dla obiektu i dla słownika</span>
+    <span class="var">player</span>  = <span class="var">obs</span>.get(<span class="st">"player"</span>, <span class="num">0</span>) <span class="kw">if</span> <span class="fn">isinstance</span>(<span class="var">obs</span>, <span class="fn">dict</span>) <span class="kw">else</span> <span class="var">obs</span>.player
+    <span class="var">planets</span> = <span class="var">obs</span>.get(<span class="st">"planets"</span>, []) <span class="kw">if</span> <span class="fn">isinstance</span>(<span class="var">obs</span>, <span class="fn">dict</span>) <span class="kw">else</span> <span class="var">obs</span>.planets
+
+    <span class="cm"># Dla obiektu:   obs.player   → działa</span>
+    <span class="cm"># Dla słownika:  obs["player"] lub obs.get("player", 0) → działa</span></pre>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 28px 0 12px;">3. Akcja to lista ruchów, nie jedna liczba</h3>
+    <p>W <code>connectx</code> agent zwracał jeden <code>int</code> (numer kolumny). W <code>orbit_wars</code> agent kontroluje wiele planet jednocześnie i zwraca <strong>listę rozkazów</strong> — po jednym na planetę:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="cm"># connectx — jedna liczba</span>
+<span class="kw">return</span> <span class="num">3</span>
+
+<span class="cm"># orbit_wars — lista rozkazów [[id_planety, kąt, liczba_statków], ...]</span>
+<span class="kw">return</span> [[<span class="num">0</span>, <span class="num">1.57</span>, <span class="num">20</span>], [<span class="num">2</span>, <span class="op">-</span><span class="num">0.78</span>, <span class="num">35</span>]]
+
+<span class="cm"># Każdy rozkaz:</span>
+<span class="cm"># [0]  id planety źródłowej</span>
+<span class="cm"># [1]  kąt strzału w radianach (math.atan2)</span>
+<span class="cm"># [2]  liczba wysyłanych statków</span></pre>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 28px 0 12px;">4. Klasa <code>Planet</code> i surowe dane</h3>
+    <p>Obserwacja zwraca planety jako surowe tuple. Trzeba je zamienić na obiekty <code>Planet</code>, żeby mieć wygodne pola:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="var">kaggle_environments.envs.orbit_wars.orbit_wars</span> <span class="kw">import</span> <span class="fn">Planet</span>
+
+<span class="cm"># raw_planets to np. [(0, 1, 100.0, 200.0, 50), (1, 2, 300.0, 150.0, 30), ...]</span>
+<span class="var">raw_planets</span> = <span class="var">obs</span>.get(<span class="st">"planets"</span>, []) <span class="kw">if</span> <span class="fn">isinstance</span>(<span class="var">obs</span>, <span class="fn">dict</span>) <span class="kw">else</span> <span class="var">obs</span>.planets
+<span class="var">planets</span> = [<span class="fn">Planet</span>(<span class="op">*</span><span class="var">p</span>) <span class="kw">for</span> <span class="var">p</span> <span class="kw">in</span> <span class="var">raw_planets</span>]
+
+<span class="cm"># Teraz masz wygodne pola:</span>
+<span class="var">p</span> = <span class="var">planets</span>[<span class="num">0</span>]
+<span class="var">p</span>.id     <span class="cm"># ID planety</span>
+<span class="var">p</span>.owner  <span class="cm"># numer gracza który ją posiada</span>
+<span class="var">p</span>.x      <span class="cm"># pozycja X na mapie</span>
+<span class="var">p</span>.y      <span class="cm"># pozycja Y na mapie</span>
+<span class="var">p</span>.ships  <span class="cm"># liczba statków (garnizon)</span></pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pole</th><th>Opis</th></tr></thead>
+        <tbody>
+          <tr><td>p.id</td><td>Unikalny identyfikator planety</td></tr>
+          <tr><td>p.owner</td><td>Numer gracza który posiada planetę</td></tr>
+          <tr><td>p.x / p.y</td><td>Pozycja na mapie</td></tr>
+          <tr><td>p.ships</td><td>Liczba statków (garnizon)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 28px 0 12px;">5. Pełny przykład – agent <code>nearest_planet_sniper</code></h3>
+    <p>Strategia: każda twoja planeta atakuje najbliższego przeciwnika, jeśli ma dość statków żeby go przejąć.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span class="code-lang">python</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">math</span>
+<span class="kw">from</span> <span class="var">kaggle_environments.envs.orbit_wars.orbit_wars</span> <span class="kw">import</span> <span class="fn">Planet</span>
+
+<span class="kw">def</span> <span class="fn">nearest_planet_sniper</span>(<span class="var">obs</span>):
+    <span class="var">moves</span> = []
+
+    <span class="cm"># Obsługa zarówno słownika jak i obiektu</span>
+    <span class="var">player</span>      = <span class="var">obs</span>.get(<span class="st">"player"</span>, <span class="num">0</span>) <span class="kw">if</span> <span class="fn">isinstance</span>(<span class="var">obs</span>, <span class="fn">dict</span>) <span class="kw">else</span> <span class="var">obs</span>.player
+    <span class="var">raw_planets</span> = <span class="var">obs</span>.get(<span class="st">"planets"</span>, []) <span class="kw">if</span> <span class="fn">isinstance</span>(<span class="var">obs</span>, <span class="fn">dict</span>) <span class="kw">else</span> <span class="var">obs</span>.planets
+    <span class="var">planets</span>     = [<span class="fn">Planet</span>(<span class="op">*</span><span class="var">p</span>) <span class="kw">for</span> <span class="var">p</span> <span class="kw">in</span> <span class="var">raw_planets</span>]
+
+    <span class="cm"># Rozdziel planety na swoje i cele</span>
+    <span class="var">my_planets</span> = [<span class="var">p</span> <span class="kw">for</span> <span class="var">p</span> <span class="kw">in</span> <span class="var">planets</span> <span class="kw">if</span> <span class="var">p</span>.owner == <span class="var">player</span>]
+    <span class="var">targets</span>    = [<span class="var">p</span> <span class="kw">for</span> <span class="var">p</span> <span class="kw">in</span> <span class="var">planets</span> <span class="kw">if</span> <span class="var">p</span>.owner != <span class="var">player</span>]
+
+    <span class="kw">if not</span> <span class="var">targets</span>:
+        <span class="kw">return</span> <span class="var">moves</span>  <span class="cm"># brak celów — nie rób nic</span>
+
+    <span class="kw">for</span> <span class="var">mine</span> <span class="kw">in</span> <span class="var">my_planets</span>:
+        <span class="cm"># Znajdź najbliższą planetę przeciwnika</span>
+        <span class="var">nearest</span> = <span class="fn">min</span>(<span class="var">targets</span>, key=<span class="kw">lambda</span> <span class="var">t</span>:
+            <span class="var">math</span>.sqrt((<span class="var">mine</span>.x <span class="op">-</span> <span class="var">t</span>.x)<span class="op">**</span><span class="num">2</span> + (<span class="var">mine</span>.y <span class="op">-</span> <span class="var">t</span>.y)<span class="op">**</span><span class="num">2</span>))
+
+        <span class="cm"># Ile statków potrzeba żeby przejąć cel?</span>
+        <span class="var">ships_needed</span> = <span class="fn">max</span>(<span class="var">nearest</span>.ships + <span class="num">1</span>, <span class="num">20</span>)
+
+        <span class="cm"># Atakuj tylko jeśli masz wystarczająco statków</span>
+        <span class="kw">if</span> <span class="var">mine</span>.ships >= <span class="var">ships_needed</span>:
+            <span class="var">angle</span> = <span class="var">math</span>.atan2(<span class="var">nearest</span>.y <span class="op">-</span> <span class="var">mine</span>.y, <span class="var">nearest</span>.x <span class="op">-</span> <span class="var">mine</span>.x)
+            <span class="var">moves</span>.append([<span class="var">mine</span>.id, <span class="var">angle</span>, <span class="var">ships_needed</span>])
+
+    <span class="kw">return</span> <span class="var">moves</span></pre>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:1.15rem; margin: 28px 0 12px;">Porównanie środowisk</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>connectx</th><th>orbit_wars</th></tr></thead>
+        <tbody>
+          <tr><td>Obserwacja</td><td>obiekt (<code>obs.board</code>)</td><td>słownik lub obiekt</td></tr>
+          <tr><td>Akcja</td><td>jedna liczba <code>int</code></td><td>lista rozkazów <code>[[id, angle, ships], ...]</code></td></tr>
+          <tr><td>Tury</td><td>naprzemienna (1 ruch = 1 gracz)</td><td>jednoczesna (obaj gracze w tej samej turze)</td></tr>
+          <tr><td>Cel</td><td>4 w rzędzie</td><td>przejąć wszystkie planety</td></tr>
+          <tr><td>Sygnatura agenta</td><td><code>(obs, config)</code></td><td><code>(obs)</code> — config niepotrzebny</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout coral">
+      <strong>Wniosek:</strong> Zanim zaczniesz pisać agenta do nowego środowiska, zawsze sprawdź: jaki format ma obserwacja, co dokładnie powinna zwrócić akcja, i ile parametrów przyjmuje agent. Możesz to sprawdzić przez <code>help(env)</code> lub dokumentację konkursu.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Źródło: <a href="https://github.com/Kaggle/kaggle-environments" target="_blank">github.com/Kaggle/kaggle-environments</a>
+  </div>
+</footer>
+
+</body>
+</html>
