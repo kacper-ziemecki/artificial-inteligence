@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial: biblioteka mss w Pythonie</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161925;
+    --text: #e4e6ef;
+    --muted: #9aa0b4;
+    --accent: #7dd3fc;
+    --accent2: #a78bfa;
+    --code-bg: #1c202e;
+    --border: #2a2f42;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  h1 {
+    font-size: 2rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.3em;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin-top: 2.6em;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-top: 1.8em;
+  }
+  p { color: var(--text); }
+  .lead {
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  ul, ol {
+    color: var(--text);
+    padding-left: 1.4em;
+  }
+  li { margin: 0.3em 0; }
+  code {
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--accent);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    position: relative;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    color: #d4d8f0;
+    font-size: 0.88rem;
+    white-space: pre;
+  }
+  .tag {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  th {
+    background: var(--panel);
+    color: var(--accent);
+  }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .note {
+    border-left: 3px solid var(--accent2);
+    background: rgba(167,139,250,0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 1em 0;
+    color: var(--text);
+  }
+  .badge {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    margin-right: 6px;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3em 0 1.5em;
+  }
+  a { color: var(--accent); }
+  footer {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Tutorial: biblioteka <code>mss</code> w Pythonie</h1>
+  <p class="lead">Szybkie zrzuty ekranu bez zbędnych zależności — instalacja, monitory, regiony, zapis do PNG, integracja z NumPy/OpenCV oraz podgląd na żywo.</p>
+  <div>
+    <span class="badge">Python</span>
+    <span class="badge">mss</span>
+    <span class="badge">screenshoty</span>
+    <span class="badge">automatyzacja</span>
+  </div>
+
+  <p><code>mss</code> (Multiple Screen Shots) to lekka biblioteka do Pythona służąca do robienia zrzutów ekranu. Nie ma żadnych zależności zewnętrznych do samego przechwytywania — działa bezpośrednio na API systemowym (Windows GDI, X11/Xlib na Linuksie, Quartz na macOS), dzięki czemu jest bardzo szybka.</p>
+
+  <p>Świetnie nadaje się do:</p>
+  <ul>
+    <li>botów i automatyzacji,</li>
+    <li>nagrywania / analizy ekranu w czasie rzeczywistym (np. z OpenCV),</li>
+    <li>narzędzi do monitoringu wielu monitorów.</li>
+  </ul>
+
+  <h2>1. Instalacja</h2>
+  <pre><span class="tag">bash</span><code>pip install mss</code></pre>
+  <p>Opcjonalnie, jeśli chcesz od razu przetwarzać obrazy:</p>
+  <pre><span class="tag">bash</span><code>pip install mss numpy pillow opencv-python</code></pre>
+
+  <h2>2. Najprostszy zrzut ekranu</h2>
+  <pre><span class="tag">python</span><code>import mss
+
+with mss.mss() as sct:
+    # Zrzut całego głównego ekranu
+    sct.shot()</code></pre>
+  <p>Domyślnie zapisze plik w bieżącym katalogu jako <code>monitor-1.png</code> (lub podobnie).</p>
+
+  <h2>3. Praca z obiektem <code>mss.mss()</code></h2>
+
+  <h3>Lista dostępnych monitorów</h3>
+  <pre><span class="tag">python</span><code>import mss
+
+with mss.mss() as sct:
+    for i, monitor in enumerate(sct.monitors):
+        print(i, monitor)</code></pre>
+  <p><code>sct.monitors[0]</code> to zwykle "wirtualny" obszar obejmujący wszystkie ekrany razem, a <code>sct.monitors[1]</code>, <code>sct.monitors[2]</code> itd. to poszczególne monitory.</p>
+
+  <h3>Zrzut konkretnego monitora</h3>
+  <pre><span class="tag">python</span><code>import mss
+
+with mss.mss() as sct:
+    monitor = sct.monitors[1]  # pierwszy fizyczny monitor
+    screenshot = sct.grab(monitor)
+
+    mss.tools.to_png(screenshot.rgb, screenshot.size, output="ekran.png")</code></pre>
+
+  <h3>Zrzut konkretnego obszaru (region)</h3>
+  <pre><span class="tag">python</span><code>import mss
+
+with mss.mss() as sct:
+    region = {"top": 100, "left": 200, "width": 800, "height": 600}
+    screenshot = sct.grab(region)
+    mss.tools.to_png(screenshot.rgb, screenshot.size, output="region.png")</code></pre>
+  <p>Parametry: <code>top</code>, <code>left</code> — współrzędne lewego górnego rogu; <code>width</code>, <code>height</code> — szerokość i wysokość wycinanego obszaru.</p>
+
+  <h2>4. Zapis do pliku PNG</h2>
+  <pre><span class="tag">python</span><code>import mss
+import mss.tools
+
+with mss.mss() as sct:
+    monitor = sct.monitors[1]
+    screenshot = sct.grab(monitor)
+    mss.tools.to_png(screenshot.rgb, screenshot.size, output="zrzut.png")</code></pre>
+  <p>Można też skorzystać ze skrótu <code>sct.shot()</code>, który od razu zapisuje plik:</p>
+  <pre><span class="tag">python</span><code>import mss
+
+with mss.mss() as sct:
+    filename = sct.shot(mon=1, output="zrzut-{mon}.png")
+    print(filename)</code></pre>
+
+  <h2>5. Konwersja do Pillow / NumPy</h2>
+
+  <h3>Pillow</h3>
+  <pre><span class="tag">python</span><code>import mss
+from PIL import Image
+
+with mss.mss() as sct:
+    monitor = sct.monitors[1]
+    screenshot = sct.grab(monitor)
+
+    img = Image.frombytes("RGB", screenshot.size, screenshot.rgb)
+    img.save("zrzut_pillow.png")</code></pre>
+
+  <h3>NumPy / OpenCV</h3>
+  <p>To bardzo popularne połączenie — np. do analizy obrazu w czasie rzeczywistym:</p>
+  <pre><span class="tag">python</span><code>import mss
+import numpy as np
+import cv2
+
+with mss.mss() as sct:
+    monitor = sct.monitors[1]
+    screenshot = sct.grab(monitor)
+
+    # BGRA -> tablica numpy
+    img = np.array(screenshot)
+
+    # OpenCV oczekuje BGR, mss zwraca BGRA — usuwamy kanał alfa
+    img_bgr = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+
+    cv2.imwrite("zrzut_cv2.png", img_bgr)</code></pre>
+
+  <h2>6. Przechwytywanie w pętli (podgląd na żywo)</h2>
+  <div class="note">Obiekt <code>mss.mss()</code> twórz <strong>raz</strong>, poza pętlą — jego ponowne tworzenie przy każdej klatce znacznie spowalnia działanie.</div>
+  <pre><span class="tag">python</span><code>import time
+import mss
+import numpy as np
+import cv2
+
+with mss.mss() as sct:
+    monitor = sct.monitors[1]
+
+    while True:
+        start = time.time()
+
+        img = np.array(sct.grab(monitor))
+        img_bgr = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+
+        cv2.imshow("Podgląd na żywo", img_bgr)
+
+        fps = 1 / (time.time() - start)
+        print(f"FPS: {fps:.1f}")
+
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+cv2.destroyAllWindows()</code></pre>
+  <p>To bazowy szkielet do np. bota grającego w grę, narzędzia do monitorowania ekranu czy nagrywarki.</p>
+
+  <h2>7. Zrzuty ekranu ze wszystkich monitorów naraz</h2>
+  <pre><span class="tag">python</span><code>import mss
+import mss.tools
+
+with mss.mss() as sct:
+    for i, monitor in enumerate(sct.monitors[1:], start=1):
+        screenshot = sct.grab(monitor)
+        mss.tools.to_png(screenshot.rgb, screenshot.size, output=f"monitor_{i}.png")</code></pre>
+
+  <h2>8. Przydatne właściwości obiektu zrzutu</h2>
+  <table>
+    <tr><th>Właściwość</th><th>Opis</th></tr>
+    <tr><td><code>.size</code></td><td>krotka <code>(width, height)</code></td></tr>
+    <tr><td><code>.width</code>, <code>.height</code></td><td>wymiary osobno</td></tr>
+    <tr><td><code>.rgb</code></td><td>dane pikseli w formacie RGB (bytes)</td></tr>
+    <tr><td><code>.bgra</code></td><td>surowe dane w formacie BGRA (natywny format mss)</td></tr>
+    <tr><td><code>.pixels</code></td><td>lista krotek <code>(r, g, b)</code> dla każdego piksela</td></tr>
+    <tr><td><code>.pixel(x, y)</code></td><td>kolor pojedynczego piksela jako <code>(r, g, b)</code></td></tr>
+  </table>
+
+  <p>Przykład sprawdzenia koloru piksela (przydatne np. w botach wykrywających stan gry):</p>
+  <pre><span class="tag">python</span><code>import mss
+
+with mss.mss() as sct:
+    screenshot = sct.grab(sct.monitors[1])
+    print(screenshot.pixel(100, 100))  # np. (255, 255, 255)</code></pre>
+
+  <h2>9. Typowe pułapki</h2>
+  <ul>
+    <li><strong>Nie twórz <code>mss.mss()</code> w pętli</strong> — to kosztowna operacja (inicjalizacja połączenia z systemem). Twórz raz, używaj wielokrotnie.</li>
+    <li><strong>Format kolorów to BGRA, nie RGB</strong> — przy konwersji do OpenCV pamiętaj o <code>cv2.COLOR_BGRA2BGR</code>, w przeciwnym razie kolory będą odwrócone.</li>
+    <li><strong>Wielokrotne monitory / DPI scaling na Windows</strong> — przy przeskalowaniu ekranu (np. 125%, 150%) zrzuty mogą mieć nieoczekiwane wymiary.</li>
+    <li><strong>Linux (Wayland)</strong> — <code>mss</code> opiera się na X11, więc na czystym Waylandzie może nie działać poprawnie bez warstwy kompatybilności (np. XWayland).</li>
+  </ul>
+
+  <h2>10. Minimalny, kompletny przykład "wszystko w jednym"</h2>
+  <pre><span class="tag">python</span><code>import mss
+import mss.tools
+
+def zrob_zrzut(nazwa_pliku="zrzut.png", monitor_id=1):
+    with mss.mss() as sct:
+        monitor = sct.monitors[monitor_id]
+        screenshot = sct.grab(monitor)
+        mss.tools.to_png(screenshot.rgb, screenshot.size, output=nazwa_pliku)
+        print(f"Zapisano: {nazwa_pliku}")
+
+if __name__ == "__main__":
+    zrob_zrzut()</code></pre>
+
+  <hr>
+  <footer>Dokumentacja oficjalna: <a href="https://python-mss.readthedocs.io/" target="_blank" rel="noopener">python-mss.readthedocs.io</a></footer>
+
+</div>
+</body>
+</html>

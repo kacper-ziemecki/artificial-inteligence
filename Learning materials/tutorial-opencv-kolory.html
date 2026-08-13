@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tutorial: OpenCV — wycinanie obrazu i praca z kolorami</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161925;
+    --text: #e4e6ef;
+    --muted: #9aa0b4;
+    --accent: #7dd3fc;
+    --accent2: #a78bfa;
+    --code-bg: #1c202e;
+    --border: #2a2f42;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  h1 {
+    font-size: 2rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.3em;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin-top: 2.6em;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-top: 1.8em;
+  }
+  p { color: var(--text); }
+  .lead { color: var(--muted); font-size: 1.05rem; }
+  ul, ol { color: var(--text); padding-left: 1.4em; }
+  li { margin: 0.3em 0; }
+  code {
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--accent);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    position: relative;
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    color: #d4d8f0;
+    font-size: 0.88rem;
+    white-space: pre;
+  }
+  .tag {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  th { background: var(--panel); color: var(--accent); }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .note {
+    border-left: 3px solid var(--accent2);
+    background: rgba(167,139,250,0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 1em 0;
+    color: var(--text);
+  }
+  .warn {
+    border-left: 3px solid #fbbf24;
+    background: rgba(251,191,36,0.08);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 1em 0;
+    color: var(--text);
+  }
+  .badge {
+    display: inline-block;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    margin-right: 6px;
+  }
+  .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  hr { border: none; border-top: 1px solid var(--border); margin: 3em 0 1.5em; }
+  a { color: var(--accent); }
+  footer { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Tutorial: OpenCV — wycinanie fragmentów obrazu i praca z kolorami</h1>
+  <p class="lead">Jak wycinać wybrane obszary obrazu, znajdować konkretne kolory na obrazie oraz porównywać kolory pikseli — z przykładami gotowymi do użycia w botach i automatyzacji.</p>
+  <div>
+    <span class="badge">Python</span>
+    <span class="badge">OpenCV</span>
+    <span class="badge">NumPy</span>
+    <span class="badge">przetwarzanie obrazu</span>
+  </div>
+
+  <p>Ten tutorial zakłada, że masz już obraz w postaci tablicy NumPy w formacie BGR — dokładnie takim, jaki zwraca <code>cv2.imread()</code> lub konwersja ze zrzutu ekranu (np. z biblioteki <code>mss</code>, patrz poprzedni tutorial).</p>
+
+  <h2>1. Instalacja</h2>
+  <pre><span class="tag">bash</span><code>pip install opencv-python numpy</code></pre>
+
+  <h2>2. Podstawy: wczytanie obrazu i układ współrzędnych</h2>
+  <pre><span class="tag">python</span><code>import cv2
+
+img = cv2.imread("obrazek.png")
+print(img.shape)  # (wysokość, szerokość, liczba_kanałów)</code></pre>
+
+  <div class="note">
+    W OpenCV / NumPy obraz to tablica o wymiarach <code>[wiersz, kolumna, kanał]</code>, czyli <code>[y, x, kanał]</code> — <strong>najpierw wysokość (y), potem szerokość (x)</strong>. To odwrotna kolejność niż intuicyjne "x, y" i częste źródło błędów.
+  </div>
+
+  <h2>3. Wycinanie fragmentu obrazu (crop)</h2>
+  <p>Wycinanie w OpenCV/NumPy to zwykłe <em>slicing</em> tablicy — nie potrzeba do tego żadnej specjalnej funkcji.</p>
+
+  <pre><span class="tag">python</span><code>import cv2
+
+img = cv2.imread("obrazek.png")
+
+# Współrzędne obszaru, który chcemy wyciąć
+x1, y1 = 100, 50      # lewy górny róg
+x2, y2 = 400, 300     # prawy dolny róg
+
+wycinek = img[y1:y2, x1:x2]
+
+cv2.imwrite("wycinek.png", wycinek)</code></pre>
+
+  <p>Wersja z szerokością/wysokością zamiast dwóch punktów:</p>
+  <pre><span class="tag">python</span><code>x, y, w, h = 100, 50, 300, 250  # lewy górny róg + szerokość/wysokość
+
+wycinek = img[y:y+h, x:x+w]</code></pre>
+
+  <h3>Funkcja pomocnicza do wycinania</h3>
+  <pre><span class="tag">python</span><code>def wytnij(img, x, y, w, h):
+    """Wycina fragment obrazu o zadanych wymiarach."""
+    return img[y:y+h, x:x+w]
+
+region = wytnij(img, 100, 50, 300, 250)</code></pre>
+
+  <h3>Wycinanie wielu fragmentów naraz (np. paski HP, ikony)</h3>
+  <pre><span class="tag">python</span><code>obszary = {
+    "hp_bar": (50, 20, 200, 15),
+    "minimapa": (900, 0, 150, 150),
+    "przycisk_start": (400, 600, 120, 40),
+}
+
+wycinki = {nazwa: wytnij(img, *wsp) for nazwa, wsp in obszary.items()}
+
+for nazwa, fragment in wycinki.items():
+    cv2.imwrite(f"{nazwa}.png", fragment)</code></pre>
+
+  <div class="warn">
+    Wycięty fragment (<code>img[y1:y2, x1:x2]</code>) jest tzw. <em>widokiem</em> (view) na oryginalną tablicę, a nie kopią. Jeśli chcesz go modyfikować niezależnie od oryginału, użyj <code>.copy()</code>: <code>wycinek = img[y1:y2, x1:x2].copy()</code>.
+  </div>
+
+  <h2>4. Sprawdzanie koloru pojedynczego piksela</h2>
+  <p>Piksel odczytujemy przez indeksowanie <code>[y, x]</code> — zwraca tablicę <code>[B, G, R]</code> (uwaga na kolejność kanałów — OpenCV używa BGR, nie RGB).</p>
+
+  <pre><span class="tag">python</span><code>import cv2
+
+img = cv2.imread("obrazek.png")
+
+x, y = 150, 80
+b, g, r = img[y, x]
+
+print(f"R={r}, G={g}, B={b}")</code></pre>
+
+  <h2>5. Znajdowanie konkretnego koloru na obrazie</h2>
+
+  <h3>Metoda 1: maska dokładnego koloru</h3>
+  <pre><span class="tag">python</span><code>import cv2
+import numpy as np
+
+img = cv2.imread("obrazek.png")
+
+# Szukany kolor w formacie BGR
+szukany_kolor = np.array([50, 200, 30])  # B, G, R
+
+maska = np.all(img == szukany_kolor, axis=-1)
+wspolrzedne = np.argwhere(maska)  # lista [y, x] pasujących pikseli
+
+print(f"Znaleziono {len(wspolrzedne)} pikseli")
+if len(wspolrzedne) > 0:
+    y, x = wspolrzedne[0]
+    print(f"Pierwszy piksel: x={x}, y={y}")</code></pre>
+
+  <h3>Metoda 2: kolor z tolerancją (zakres) — <code>cv2.inRange</code></h3>
+  <p>W praktyce dokładny kolor rzadko się powtarza (kompresja, antyaliasing, oświetlenie), dlatego lepiej szukać w pewnym zakresie tolerancji:</p>
+
+  <pre><span class="tag">python</span><code>import cv2
+import numpy as np
+
+img = cv2.imread("obrazek.png")
+
+kolor_bgr = np.array([50, 200, 30])
+tolerancja = 20
+
+dolna_granica = np.clip(kolor_bgr - tolerancja, 0, 255)
+gorna_granica = np.clip(kolor_bgr + tolerancja, 0, 255)
+
+maska = cv2.inRange(img, dolna_granica, gorna_granica)
+
+# Podgląd maski (białe piksele = dopasowanie)
+cv2.imwrite("maska.png", maska)
+
+# Współrzędne dopasowanych pikseli
+wspolrzedne = cv2.findNonZero(maska)
+if wspolrzedne is not None:
+    print(f"Znaleziono {len(wspolrzedne)} pikseli")</code></pre>
+
+  <h3>Metoda 3: wyszukiwanie w przestrzeni HSV (odporniejsze na oświetlenie)</h3>
+  <p>Przestrzeń HSV (Hue, Saturation, Value) lepiej radzi sobie z różnicami w jasności/cieniach niż surowe BGR, bo "barwa" (Hue) jest w niej oddzielona od jasności.</p>
+
+  <pre><span class="tag">python</span><code>import cv2
+import numpy as np
+
+img = cv2.imread("obrazek.png")
+hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+
+# Przykład: szukanie odcieni czerwieni
+dolna_czerwien = np.array([0, 100, 100])
+gorna_czerwien = np.array([10, 255, 255])
+
+maska = cv2.inRange(hsv, dolna_czerwien, gorna_czerwien)
+cv2.imwrite("maska_czerwony.png", maska)</code></pre>
+
+  <div class="note">Aby dobrać wartości HSV dla konkretnego koloru, najprościej odczytać kolor przykładowego piksela, przekonwertować go pojedynczo do HSV i ustawić tolerancję wokół otrzymanej wartości <code>H</code>.</div>
+
+  <h3>Znajdowanie środka największego skupiska danego koloru</h3>
+  <p>Przydatne np. gdy szukamy konkretnego obiektu/ikony na ekranie:</p>
+
+  <pre><span class="tag">python</span><code>import cv2
+import numpy as np
+
+img = cv2.imread("obrazek.png")
+kolor_bgr = np.array([50, 200, 30])
+tolerancja = 20
+
+maska = cv2.inRange(
+    img,
+    np.clip(kolor_bgr - tolerancja, 0, 255),
+    np.clip(kolor_bgr + tolerancja, 0, 255),
+)
+
+kontury, _ = cv2.findContours(maska, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+if kontury:
+    najwiekszy = max(kontury, key=cv2.contourArea)
+    M = cv2.moments(najwiekszy)
+    if M["m00"] != 0:
+        cx = int(M["m10"] / M["m00"])
+        cy = int(M["m01"] / M["m00"])
+        print(f"Środek obiektu: x={cx}, y={cy}")</code></pre>
+
+  <h2>6. Porównywanie kolorów pikseli</h2>
+
+  <h3>Porównanie dwóch konkretnych pikseli</h3>
+  <pre><span class="tag">python</span><code>import numpy as np
+
+piksel_a = img[50, 100]   # [B, G, R]
+piksel_b = img[200, 300]
+
+# Porównanie dokładne
+sa_takie_same = np.array_equal(piksel_a, piksel_b)
+
+# Porównanie z tolerancją (odległość euklidesowa w przestrzeni BGR)
+roznica = np.linalg.norm(piksel_a.astype(int) - piksel_b.astype(int))
+sa_podobne = roznica < 30  # im mniejszy próg, tym ściślejsze dopasowanie
+
+print(f"Różnica: {roznica:.1f}, podobne: {sa_podobne}")</code></pre>
+
+  <h3>Sprawdzenie, czy piksel pasuje do konkretnego koloru (z tolerancją)</h3>
+  <pre><span class="tag">python</span><code>def kolor_pasuje(piksel_bgr, docelowy_bgr, tolerancja=20):
+    """Sprawdza czy dany piksel jest bliski docelowemu kolorowi."""
+    roznica = np.abs(piksel_bgr.astype(int) - np.array(docelowy_bgr))
+    return np.all(roznica <= tolerancja)
+
+piksel = img[80, 150]
+czerwony = [30, 30, 200]  # BGR
+
+if kolor_pasuje(piksel, czerwony, tolerancja=25):
+    print("To jest czerwony piksel")</code></pre>
+
+  <h3>Procent pikseli danego koloru w obszarze (np. pasek HP)</h3>
+  <p>Klasyczne zastosowanie: sprawdzenie, jaki procent paska życia w grze jest wypełniony danym kolorem.</p>
+
+  <pre><span class="tag">python</span><code>import cv2
+import numpy as np
+
+def procent_koloru(img, kolor_bgr, tolerancja=20):
+    dolna = np.clip(np.array(kolor_bgr) - tolerancja, 0, 255)
+    gorna = np.clip(np.array(kolor_bgr) + tolerancja, 0, 255)
+
+    maska = cv2.inRange(img, dolna, gorna)
+    dopasowane = np.count_nonzero(maska)
+    wszystkie = maska.size
+
+    return (dopasowane / wszystkie) * 100
+
+hp_bar = img[20:35, 50:250]  # wycięty pasek HP
+zielony = [50, 200, 50]
+
+wypelnienie = procent_koloru(hp_bar, zielony)
+print(f"Pasek HP wypełniony w {wypelnienie:.1f}%")</code></pre>
+
+  <h2>7. Kompletny przykład: wykrycie i porównanie koloru w wyciętym regionie</h2>
+  <pre><span class="tag">python</span><code>import cv2
+import numpy as np
+
+def wytnij(img, x, y, w, h):
+    return img[y:y+h, x:x+w]
+
+def dominujacy_kolor(fragment):
+    """Zwraca najczęściej występujący kolor BGR w danym fragmencie."""
+    piksele = fragment.reshape(-1, 3)
+    kolory, licznosci = np.unique(piksele, axis=0, return_counts=True)
+    return kolory[np.argmax(licznosci)]
+
+def main():
+    img = cv2.imread("ekran.png")
+
+    # 1. Wycinamy interesujący nas obszar
+    ikona = wytnij(img, x=400, y=300, w=40, h=40)
+
+    # 2. Sprawdzamy dominujący kolor
+    kolor = dominujacy_kolor(ikona)
+    print(f"Dominujący kolor ikony (BGR): {kolor}")
+
+    # 3. Porównujemy z oczekiwanym kolorem "aktywnej" ikony
+    aktywny_kolor = np.array([40, 180, 240])  # np. pomarańczowy
+    roznica = np.linalg.norm(kolor.astype(int) - aktywny_kolor.astype(int))
+
+    if roznica < 30:
+        print("Ikona jest aktywna")
+    else:
+        print("Ikona jest nieaktywna")
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+  <h2>8. Ściągawka: przydatne funkcje</h2>
+  <table>
+    <tr><th>Funkcja / operacja</th><th>Zastosowanie</th></tr>
+    <tr><td><code>img[y1:y2, x1:x2]</code></td><td>wycięcie fragmentu obrazu</td></tr>
+    <tr><td><code>img[y, x]</code></td><td>odczyt koloru pojedynczego piksela (BGR)</td></tr>
+    <tr><td><code>cv2.inRange(img, lo, hi)</code></td><td>maska pikseli w zadanym zakresie kolorów</td></tr>
+    <tr><td><code>cv2.cvtColor(img, cv2.COLOR_BGR2HSV)</code></td><td>konwersja do przestrzeni HSV (łatwiejsze filtrowanie barw)</td></tr>
+    <tr><td><code>np.argwhere(maska)</code> / <code>cv2.findNonZero(maska)</code></td><td>współrzędne pasujących pikseli</td></tr>
+    <tr><td><code>cv2.findContours(maska, ...)</code></td><td>wykrywanie skupisk/kształtów danego koloru</td></tr>
+    <tr><td><code>np.linalg.norm(a - b)</code></td><td>odległość (podobieństwo) między dwoma kolorami</td></tr>
+    <tr><td><code>cv2.countNonZero(maska)</code> / <code>np.count_nonzero</code></td><td>liczba pikseli spełniających warunek (np. % wypełnienia paska)</td></tr>
+  </table>
+
+  <h2>9. Typowe pułapki</h2>
+  <ul>
+    <li><strong>Kolejność kanałów</strong> — OpenCV używa <code>BGR</code>, nie <code>RGB</code>. Kolory zdefiniowane "po ludzku" (np. z Photoshopa) trzeba odwrócić: <code>[R, G, B]</code> → <code>[B, G, R]</code>.</li>
+    <li><strong>Kolejność współrzędnych</strong> — indeksowanie tablicy to <code>[y, x]</code>, a nie <code>[x, y]</code>.</li>
+    <li><strong>Przepełnienie typu <code>uint8</code></strong> — piksele mają domyślnie typ <code>uint8</code> (0–255). Przy odejmowaniu/porównywaniu kolorów rzutuj na <code>int</code> (<code>.astype(int)</code>), inaczej ujemne wyniki "zawiną się" do dużych liczb.</li>
+    <li><strong>Dokładne dopasowanie koloru rzadko działa</strong> — kompresja obrazu, antyaliasing i różnice w oświetleniu prawie zawsze wymagają tolerancji (<code>cv2.inRange</code> zamiast porównania <code>==</code>).</li>
+    <li><strong>HSV ma zawinięty zakres barwy dla czerwieni</strong> — czerwony w HSV znajduje się zarówno blisko <code>H=0</code>, jak i blisko <code>H=179</code>, więc czasem trzeba połączyć dwie maski (<code>cv2.bitwise_or</code>).</li>
+  </ul>
+
+  <hr>
+  <footer>Dokumentacja OpenCV: <a href="https://docs.opencv.org/" target="_blank" rel="noopener">docs.opencv.org</a></footer>
+
+</div>
+</body>
+</html>
